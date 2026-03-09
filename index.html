@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyFlow — Learn Smarter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F4EF;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE8;
+    --border: #E2DDD6;
+    --text: #1A1714;
+    --text-muted: #8C8480;
+    --accent: #C4673A;
+    --accent-light: #F5E8DF;
+    --accent2: #3A7EC4;
+    --accent2-light: #DFEbF5;
+    --success: #3A9C6A;
+    --success-light: #DFF2EA;
+    --error: #C43A3A;
+    --error-light: #F5DFDF;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 12px rgba(26,23,20,0.08);
+    --shadow-lg: 0 8px 32px rgba(26,23,20,0.12);
+    --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+  }
+  .dark {
+    --bg: #141210;
+    --surface: #1E1B18;
+    --surface2: #252220;
+    --border: #302C28;
+    --text: #F0EDE8;
+    --text-muted: #7A736C;
+    --accent: #D9845A;
+    --accent-light: #2E1F15;
+    --accent2: #5A9BD9;
+    --accent2-light: #152030;
+    --success: #5AB87A;
+    --success-light: #152515;
+    --error: #D95A5A;
+    --error-light: #2E1515;
+    --shadow: 0 2px 12px rgba(0,0,0,0.3);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background var(--transition), color var(--transition);
+  }
+  .app { max-width: 680px; margin: 0 auto; padding: 24px 16px 80px; }
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+  .logo { font-family: 'DM Serif Display', serif; font-size: 1.5rem; color: var(--accent); letter-spacing: -0.02em; }
+  .logo span { color: var(--text); }
+  .header-actions { display: flex; gap: 10px; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    transition: all var(--transition);
+  }
+  .icon-btn:hover { background: var(--surface2); border-color: var(--accent); color: var(--accent); }
+  .tabs {
+    display: flex; background: var(--surface2); border-radius: 14px; padding: 4px;
+    margin-bottom: 28px; border: 1px solid var(--border);
+  }
+  .tab {
+    flex: 1; padding: 10px 6px; border-radius: 10px; border: none; background: transparent;
+    color: var(--text-muted); font-family: 'DM Sans', sans-serif; font-size: 0.82rem;
+    font-weight: 500; cursor: pointer; transition: all var(--transition);
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .tab.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-info { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.8rem; color: var(--text-muted); }
+  .progress-bar { height: 4px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 28px 24px; box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .q-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .question { font-family: 'DM Serif Display', serif; font-size: 1.22rem; line-height: 1.5; margin-bottom: 24px; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    padding: 14px 16px; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+    background: var(--bg); cursor: pointer; transition: all var(--transition);
+    display: flex; align-items: center; gap: 12px; font-size: 0.92rem;
+    color: var(--text); text-align: left; font-family: 'DM Sans', sans-serif;
+  }
+  .option:hover:not(.disabled) { border-color: var(--accent); background: var(--accent-light); }
+  .option.correct { border-color: var(--success); background: var(--success-light); color: var(--success); font-weight: 500; }
+  .option.wrong { border-color: var(--error); background: var(--error-light); color: var(--error); }
+  .option.disabled { cursor: default; }
+  .opt-letter {
+    width: 26px; height: 26px; border-radius: 6px; border: 1.5px solid currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700; flex-shrink: 0; opacity: 0.6;
+  }
+  .feedback { margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-sm); font-size: 0.88rem; line-height: 1.6; display: none; }
+  .feedback.correct { background: var(--success-light); color: var(--success); border: 1px solid var(--success); }
+  .feedback.wrong { background: var(--error-light); color: var(--error); border: 1px solid var(--error); }
+  .feedback-title { font-weight: 700; margin-bottom: 4px; }
+  .btn {
+    padding: 14px 24px; border-radius: 10px; border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.92rem; font-weight: 600;
+    transition: all var(--transition); display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #b05a30; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(196,103,58,0.3); }
+  .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .btn-outline:disabled { opacity: 0.4; cursor: default; }
+  .btn-full { width: 100%; justify-content: center; }
+  .actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  /* FLASHCARD */
+  .flashcard-scene { perspective: 1200px; margin-bottom: 20px; }
+  .flashcard {
+    width: 100%; min-height: 260px; position: relative;
+    transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+    cursor: pointer;
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute; width: 100%; min-height: 260px;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: var(--radius); border: 1px solid var(--border);
+    background: var(--surface); box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 32px 28px; text-align: center;
+  }
+  .card-back { transform: rotateY(180deg); background: var(--accent-light); border-color: var(--accent); }
+  .fc-hint { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 16px; }
+  .fc-question { font-family: 'DM Serif Display', serif; font-size: 1.18rem; line-height: 1.55; }
+  .fc-answer { font-size: 1rem; line-height: 1.6; color: var(--accent); font-weight: 500; }
+  .fc-icon { font-size: 2rem; margin-bottom: 12px; opacity: 0.3; }
+  /* DISCUSSION */
+  .disc-textarea {
+    width: 100%; min-height: 130px; padding: 14px 16px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 0.92rem; line-height: 1.6;
+    resize: vertical; transition: border-color var(--transition); margin-top: 16px; outline: none;
+  }
+  .disc-textarea:focus { border-color: var(--accent); }
+  .model-answer { margin-top: 20px; display: none; }
+  .model-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+  .model-box { padding: 16px; border-radius: var(--radius-sm); background: var(--success-light); border: 1px solid var(--success); font-size: 0.9rem; line-height: 1.7; }
+  .user-box { padding: 16px; border-radius: var(--radius-sm); background: var(--accent2-light); border: 1px solid var(--accent2); font-size: 0.9rem; line-height: 1.7; margin-bottom: 12px; }
+  /* IMPORT */
+  .import-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; display: none; }
+  .import-panel.open { display: block; animation: fadeIn 0.2s ease; }
+  .import-title { font-weight: 600; margin-bottom: 12px; }
+  .import-textarea { width: 100%; height: 180px; padding: 12px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.82rem; line-height: 1.6; resize: vertical; outline: none; margin-bottom: 10px; transition: border-color var(--transition); }
+  .import-textarea:focus { border-color: var(--accent); }
+  .import-hint { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.7; background: var(--surface2); padding: 12px; border-radius: var(--radius-sm); }
+  /* STATS */
+  .stats-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+  .stat { flex: 1; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); text-align: center; }
+  .stat-num { font-family: 'DM Serif Display', serif; font-size: 1.4rem; color: var(--accent); }
+  .stat-lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+  /* COMPLETE */
+  .complete-card { text-align: center; padding: 48px 24px; display: none; }
+  .complete-card.show { display: block; animation: fadeIn 0.4s ease; }
+  .complete-emoji { font-size: 3.5rem; margin-bottom: 16px; }
+  .complete-title { font-family: 'DM Serif Display', serif; font-size: 1.8rem; margin-bottom: 8px; }
+  .complete-sub { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 28px; line-height: 1.6; }
+  .empty-state { text-align: center; padding: 60px 24px; color: var(--text-muted); }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .empty-title { font-size: 1rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  .empty-sub { font-size: 0.85rem; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+  .shake { animation: shake 0.35s ease; }
+  .fade-in { animation: fadeIn 0.3s ease; }
+  @media (max-width: 480px) {
+    .app { padding: 16px 12px 80px; }
+    .tab { font-size: 0.72rem; padding: 9px 4px; }
+    .question { font-size: 1.08rem; }
+    .card { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">Study<span>Flow</span></div>
+    <div class="header-actions">
+      <button class="icon-btn" id="importBtn" title="Import questions">📥</button>
+      <button class="icon-btn" id="resetBtn" title="Restart">↺</button>
+      <button class="icon-btn" id="darkBtn" title="Dark mode">🌙</button>
+    </div>
+  </div>
+
+  <div class="import-panel" id="importPanel">
+    <div class="import-title">📋 Import Questions</div>
+    <div class="import-hint">
+      <strong>Quiz format:</strong><br>
+      Pregunta: What is X?<br>
+      A) Option 1<br>B) Option 2<br>C) Option 3<br>D) Option 4<br>
+      Respuesta correcta: B<br><br>
+      <strong>Discussion format:</strong><br>
+      Pregunta: Open question here...<br>
+      Respuesta: Model answer here...
+    </div>
+    <textarea class="import-textarea" id="importText" placeholder="Paste your questions here..."></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="parseImport()">✓ Import</button>
+      <button class="btn btn-outline" onclick="loadSample()">Load Sample</button>
+      <button class="btn btn-outline" onclick="toggleImport()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-mode="quiz" onclick="setMode('quiz')">🎯 Quiz</button>
+    <button class="tab" data-mode="flashcard" onclick="setMode('flashcard')">🃏 Flashcard</button>
+    <button class="tab" data-mode="discussion" onclick="setMode('discussion')">💬 Discussion</button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num" id="statCurrent">1</div><div class="stat-lbl">Current</div></div>
+    <div class="stat"><div class="stat-num" id="statTotal">0</div><div class="stat-lbl">Total</div></div>
+    <div class="stat"><div class="stat-num" id="statCorrect" style="color:var(--success)">0</div><div class="stat-lbl">Correct</div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="progressLabel">Question 1 of 0</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div id="mainContent"></div>
+</div>
+
+<script>
+const SAMPLE = {
+  quiz: [
+    // ── TEST 3 (20 questions) ────────────────────────────────────────────────
+    { q: "Which of the following can serve as market entry barriers?", opts: ["Legal restrictions","Patents","Control of scarce resources or inputs","All of the above"], correct: 3 },
+    { q: "An optimal business partner in a successful international strategic alliance should have two key qualities:", opts: ["Partner-related criteria and task-related criteria","Cultural fit and trust","Strategic fit and cultural fit","Corporate culture fit and national culture fit"], correct: 0 },
+    { q: "What advantage comes from trust between alliance partners?", opts: ["Trust enables partners to enter into detailed formal contracts","Trust makes partners more willing to share information","Trust increases relational risks","Trust causes partners to cheat on each other"], correct: 1 },
+    { q: "Why do cultural differences influence the configuration of the value chain?", opts: ["Because they affect communication and the level of mutual trust in international transactions","Because they affect the quality of goods and services","Because they affect interdependency","Because they affect the environment"], correct: 0 },
+    { q: "What are the abilities required for managers to deal with cultural issues?", opts: ["Being able to deal with complex and dynamically changing business environments","Ability to build and use personal connections across national borders","Cultural awareness and cultural sensitivity","All of the above"], correct: 3 },
+    { q: "What characteristics do NOT contribute to stereotyping?", opts: ["Preconceptions","Oversimplifications","Cultural awareness","Generalisations"], correct: 2 },
+    { q: "What are cultural stereotypes?", opts: ["A generalisation of reality that often leads to a correct interpretation","A preconceived and oversimplified idea of the characteristics which typify a person or situation","A generalisation of reality that always leads to a correct interpretation","A preconceived idea of the characteristics of a person"], correct: 1 },
+    { q: "What is the most distinguished characteristic of the North American/Anglo-Saxon culture?", opts: ["Individualism","Egalitarianism","Long-term orientation","Low levels of uncertainty avoidance"], correct: 0 },
+    { q: "What is the most distinguished characteristic of the Japanese business culture?", opts: ["Egalitarianism and Ethics","Short term orientation","Life-long employment","Teamwork"], correct: 2 },
+    { q: "Macroeconomic data adjusted to reflect national variations in local prices of goods and services are known as:", opts: ["Balance of payments data","Purchasing power parity-based data","Gross domestic product data","Industrial output data"], correct: 1 },
+    { q: "Which of the following is NOT a typical response of a national government for dealing with a persistent trade deficit?", opts: ["Increasing corporate tax rates","Devaluing its currency","Expanding export promotion schemes","Raising import barriers"], correct: 0 },
+    { q: "International business managers should regularly evaluate the economic conditions of a variety of countries because:", opts: ["They need to comprehend how economic factors affect the performance of existing operations","Confining focus to countries in which a firm is already present is no longer sufficient","Managers should be cognizant of smaller economies as well as large nations","All the above"], correct: 3 },
+    { q: "Which of the following is a benefit of international trade?", opts: ["Increased tariffs","Access to larger markets","Reduced competition","Limited product variety"], correct: 1 },
+    { q: "What is ethnocentrism in international business?", opts: ["The belief that one's own culture is superior to others","The study of different cultures","The practice of adapting to local customs","The promotion of cultural diversity"], correct: 0 },
+    { q: "What is a floating exchange rate system?", opts: ["A system where exchange rates are fixed by the government","A system where exchange rates are determined by market forces","A system where exchange rates are tied to gold","A system where exchange rates are the same across all countries"], correct: 1 },
+    { q: "What is the purpose of a tariff?", opts: ["To promote free trade","To restrict imports by imposing a tax on them","To subsidise domestic industries","To encourage exports"], correct: 1 },
+    { q: "Which of the following is an example of a high-context culture?", opts: ["United States","Germany","China","Australia"], correct: 2 },
+    { q: "Which organisation oversees global trade rules and resolves trade disputes?", opts: ["IMF (International Monetary Fund)","WTO (World Trade Organization)","World Bank","United Nations"], correct: 1 },
+    { q: "A voluntary export restraint (VER) is best described as:", opts: ["A tariff imposed by the importing country","A quota imposed by the exporting country","A subsidy paid to exporters","A customs union agreement"], correct: 1 },
+    { q: "Non-tariff barriers are often criticized because they:", opts: ["Are always illegal under trade law","Are harder to detect and quantify","Always reduce domestic prices","Increase transparency"], correct: 1 },
+    // ── TEST 4 (10 questions) ────────────────────────────────────────────────
+    { q: "An American businessperson is negotiating in China. The Chinese negotiators spend time on initial meetings, asking personal questions and building a relationship. The cultural clash is primarily between:", opts: ["High and low Power Distance","High and low Uncertainty Avoidance","Individualism and Collectivism","Long-term and Short-term Orientation"], correct: 2 },
+    { q: "A US manager leads a team in a highly collectivist culture like Guatemala. Which approach would be most effective?", opts: ["Implementing a competitive individual bonus system","Focusing on building strong personal relationships and rewarding group success","Clearly defining all tasks and providing strict rules for every scenario","Encouraging employees to challenge her decisions to show initiative"], correct: 1 },
+    { q: "A Danish company (very low masculinity) acquires a Japanese company (high masculinity). What is the most likely source of conflict?", opts: ["The Japanese employees' preference for informal communication and conflict resolution","The Danish managers' focus on competition, material success and decisive action","The Danish managers' emphasis on work-life balance, consensus and negotiation","The Japanese employees' rejection of lifetime employment policies"], correct: 2 },
+    { q: "Which entry mode involves granting a foreign company the right to use intellectual property in exchange for royalties?", opts: ["Joint venture","Licensing","Strategic alliance","Turnkey project"], correct: 1 },
+    { q: "A major advantage of exporting as an entry mode is:", opts: ["High local market responsiveness","Full control over foreign production","Low initial investment risk","Elimination of trade barriers"], correct: 2 },
+    { q: "Which of the following is a major disadvantage of licensing?", opts: ["High capital requirement","Risk of losing control over technology","High political risk","Slow market entry"], correct: 1 },
+    { q: "Under comparative advantage, persistent protectionism is most likely to:", opts: ["Increase global efficiency","Enhance long-term consumer welfare","Reduce overall economic welfare through resource misallocation","Eliminate trade deficits permanently"], correct: 2 },
+    { q: "The infant industry argument for protectionism suggests that:", opts: ["All new firms require government subsidies to survive","Temporary protection can help new domestic industries develop a competitive advantage","Consumer goods industries should be protected more than capital goods industries","Developing countries should protect all manufacturing sectors indefinitely"], correct: 1 },
+    { q: "The difference between a country's total exports and total imports of goods and services is known as the:", opts: ["Balance of payments","Current account balance","Balance of trade","Capital account balance"], correct: 2 },
+    { q: "Which scenario best illustrates strategic trade policy?", opts: ["A country removes all tariffs unilaterally","A government subsidises a domestic aerospace firm to compete globally","Consumers boycott imported goods voluntarily","Firms diversify suppliers to reduce risk"], correct: 1 },
+  ],
+  discussion: [
+    { q: "US President Donald Trump has reversed the 2009 'endangerment finding', which concluded that greenhouse gases were a threat to public health. What are the potential effects of this ruling over a car manufacturer that has: (a) intentions to invest in the United States, and (b) production facilities in the United States?", answer: "a) For a manufacturer intending to invest: the reversal may lower compliance costs and remove pressure to build electric/cleaner vehicles, potentially making the US more attractive for traditional ICE investment. However, global regulatory divergence (EU, California standards) means the manufacturer must still plan for clean tech, limiting cost savings. Regulatory uncertainty itself is a strategic risk — policy could reverse again.\n\nb) For existing facilities: short-term cost relief from relaxed emissions standards. But risk of stranded assets if regulations are later reinstated. Reputational risk with ESG-focused investors and consumers. Existing investment in cleaner tech may become a competitive advantage if standards tighten again globally." },
+    { q: "Many countries, particularly emerging economies, have strongly encouraged or even required foreign entrants to form joint ventures with local partners. (a) What are the potential advantages of this approach? (b) What are the significant risks?", answer: "a) Advantages: The local partner provides market knowledge, regulatory navigation, established distribution networks, and cultural insight. Reduces initial capital risk and speeds market entry. Fulfils legal requirements in restrictive markets. Shared risk and cost of investment. Access to local political connections.\n\nb) Risks: Loss of control over technology, brand, and quality standards. Cultural and management conflicts can paralyse decision-making. Profits must be shared. Potential for opportunistic behaviour — the partner may use access to IP to compete later. Misaligned long-term strategic goals. Exit from the JV can be costly and complex." },
+    { q: "Compare and contrast a licensing agreement with a wholly owned subsidiary (greenfield investment). (a) If you were the CEO of a high-end French luxury goods company, which mode would you prefer for entering the Chinese market? (b) If you were a small artisan chocolate company?", answer: "Licensing: low investment, fast entry, lower risk — but loss of control over brand, quality, and IP. Royalties are limited upside. Wholly-owned subsidiary (greenfield): full control, protects brand integrity, higher profit potential — but requires large capital, local market expertise, slow to establish.\n\na) Luxury goods CEO → Wholly-owned subsidiary strongly preferred. Luxury brands depend on exclusivity, craftsmanship, and a tightly controlled retail experience. Licensing risks brand dilution and quality inconsistency, which are catastrophic for luxury positioning. Full control over store design, staff training, and customer experience is non-negotiable.\n\nb) Small artisan chocolate company → Licensing or a partnership is more realistic. Limited capital makes greenfield investment prohibitive. A local licensee with food distribution expertise reduces market entry risk and investment. Protecting IP is less critical if the product differentiation is in artisanal technique rather than a secret formula." },
+  ]
+};
+
+let S = {
+  mode: 'quiz',
+  questions: [...SAMPLE.quiz],
+  disc: [...SAMPLE.discussion],
+  idx: 0,
+  discIdx: 0,
+  correct: 0,
+  answered: false,
+  dark: false,
+};
+
+function setMode(m) {
+  S.mode = m; S.idx = 0; S.discIdx = 0; S.correct = 0; S.answered = false;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.mode === m));
+  render();
+}
+
+function render() {
+  updateStats();
+  if (S.mode === 'quiz') renderQuiz();
+  else if (S.mode === 'flashcard') renderFlashcard();
+  else renderDiscussion();
+}
+
+function updateStats() {
+  const total = S.mode === 'discussion' ? S.disc.length : S.questions.length;
+  const cur = S.mode === 'discussion' ? S.discIdx : S.idx;
+  const pct = total ? Math.round((cur / total) * 100) : 0;
+  document.getElementById('statCurrent').textContent = Math.min(cur + 1, total) || 0;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statCorrect').textContent = S.correct;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Question ${Math.min(cur + 1, total)} of ${total}`;
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+// ── QUIZ ─────────────────────────────────────────────────────────────────────
+function renderQuiz() {
+  const mc = document.getElementById('mainContent');
+  if (!S.questions.length) { mc.innerHTML = emptyState(); return; }
+  if (S.idx >= S.questions.length) { mc.innerHTML = completeQuiz(); return; }
+  const q = S.questions[S.idx];
+  mc.innerHTML = `
+    <div class="card fade-in" id="quizCard">
+      <div class="q-label">Question ${S.idx + 1} / ${S.questions.length}</div>
+      <div class="question">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((o,i)=>`
+          <button class="option" data-i="${i}" onclick="selectOpt(${i})">
+            <span class="opt-letter">${String.fromCharCode(65+i)}</span>
+            <span>${o}</span>
+          </button>`).join('')}
+      </div>
+      <div class="feedback" id="fb"></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary btn-full" id="nextBtn" onclick="nextQ()" style="display:none">Next Question →</button>
+    </div>`;
+}
+
+function selectOpt(i) {
+  if (S.answered) return;
+  S.answered = true;
+  const q = S.questions[S.idx];
+  document.querySelectorAll('.option').forEach(o => o.classList.add('disabled'));
+  document.querySelectorAll('.option')[i].classList.add(i === q.correct ? 'correct' : 'wrong');
+  document.querySelectorAll('.option')[q.correct].classList.add('correct');
+  const fb = document.getElementById('fb');
+  if (i === q.correct) {
+    S.correct++;
+    fb.className = 'feedback correct';
+    fb.innerHTML = '<div class="feedback-title">✓ Correct!</div>Well done.';
+  } else {
+    fb.className = 'feedback wrong';
+    fb.innerHTML = `<div class="feedback-title">✗ Not quite</div>The correct answer is <strong>${String.fromCharCode(65+q.correct)}) ${q.opts[q.correct]}</strong>`;
+    document.getElementById('quizCard').classList.add('shake');
+  }
+  fb.style.display = 'block';
+  document.getElementById('nextBtn').style.display = 'flex';
+  updateStats();
+}
+
+function nextQ() { S.idx++; S.answered = false; render(); }
+
+function completeQuiz() {
+  const pct = Math.round((S.correct / S.questions.length) * 100);
+  const emoji = pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '📖';
+  return `<div class="card complete-card show">
+    <div class="complete-emoji">${emoji}</div>
+    <div class="complete-title">Session Complete!</div>
+    <div class="complete-sub">You scored <strong>${S.correct} out of ${S.questions.length}</strong> (${pct}%)</div>
+    <button class="btn btn-primary" onclick="resetMode()">↺ Try Again</button>
+  </div>`;
+}
+
+// ── FLASHCARD ─────────────────────────────────────────────────────────────────
+function renderFlashcard() {
+  const mc = document.getElementById('mainContent');
+  if (!S.questions.length) { mc.innerHTML = emptyState(); return; }
+  if (S.idx >= S.questions.length) {
+    mc.innerHTML = `<div class="card complete-card show"><div class="complete-emoji">🎉</div><div class="complete-title">All Cards Done!</div><div class="complete-sub">You've reviewed all ${S.questions.length} flashcards.</div><button class="btn btn-primary" onclick="resetMode()">↺ Start Over</button></div>`;
+    return;
+  }
+  const q = S.questions[S.idx];
+  mc.innerHTML = `
+    <div class="flashcard-scene fade-in">
+      <div class="flashcard" id="fc" onclick="flipCard()">
+        <div class="card-face">
+          <div class="fc-hint">Tap card to reveal answer</div>
+          <div class="fc-icon">🃏</div>
+          <div class="fc-question">${q.q}</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="fc-hint">Answer</div>
+          <div class="fc-icon" style="opacity:1">✓</div>
+          <div class="fc-answer">${q.opts[q.correct]}</div>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-outline" onclick="fcNav(-1)" ${S.idx===0?'disabled':''}>← Prev</button>
+      <button class="btn btn-primary" onclick="fcNav(1)">Next →</button>
+    </div>`;
+}
+
+function flipCard() { document.getElementById('fc').classList.toggle('flipped'); }
+function fcNav(d) { S.idx = Math.max(0, Math.min(S.questions.length, S.idx + d)); render(); }
+
+// ── DISCUSSION ────────────────────────────────────────────────────────────────
+function renderDiscussion() {
+  const mc = document.getElementById('mainContent');
+  if (!S.disc.length) { mc.innerHTML = emptyState(); return; }
+  if (S.discIdx >= S.disc.length) {
+    mc.innerHTML = `<div class="card complete-card show"><div class="complete-emoji">🎉</div><div class="complete-title">All Questions Done!</div><div class="complete-sub">You've worked through all ${S.disc.length} discussion questions.</div><button class="btn btn-primary" onclick="resetMode()">↺ Start Over</button></div>`;
+    return;
+  }
+  const d = S.disc[S.discIdx];
+  mc.innerHTML = `
+    <div class="card fade-in">
+      <div class="q-label">Discussion ${S.discIdx + 1} / ${S.disc.length}</div>
+      <div class="question">${d.q}</div>
+      <textarea class="disc-textarea" id="discInput" placeholder="Write your answer here..."></textarea>
+    </div>
+    <div class="actions" id="discActions">
+      <button class="btn btn-primary btn-full" onclick="compareAnswer()">Compare Answer</button>
+    </div>
+    <div class="model-answer" id="modelWrap">
+      <div style="margin-bottom:14px">
+        <div class="model-label">Your Answer</div>
+        <div class="user-box" id="userBox"></div>
+      </div>
+      <div class="model-label">Model Answer</div>
+      <div class="model-box">${d.answer.replace(/\n/g,'<br>')}</div>
+      <div class="actions" style="margin-top:16px">
+        <button class="btn btn-primary btn-full" onclick="nextDisc()">Next Question →</button>
+      </div>
+    </div>`;
+}
+
+function compareAnswer() {
+  const val = document.getElementById('discInput').value.trim();
+  if (!val) { document.getElementById('discInput').style.borderColor = 'var(--error)'; return; }
+  document.getElementById('userBox').textContent = val;
+  document.getElementById('modelWrap').style.display = 'block';
+  document.getElementById('discActions').style.display = 'none';
+  document.getElementById('discInput').disabled = true;
+}
+
+function nextDisc() { S.discIdx++; render(); }
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function emptyState() {
+  return `<div class="empty-state"><div class="empty-icon">📚</div><div class="empty-title">No questions yet</div><div class="empty-sub">Click 📥 to import questions or load the sample.</div></div>`;
+}
+
+function resetMode() {
+  S.idx = 0; S.discIdx = 0; S.correct = 0; S.answered = false;
+  render();
+}
+
+// ── IMPORT ────────────────────────────────────────────────────────────────────
+function toggleImport() { document.getElementById('importPanel').classList.toggle('open'); }
+
+function parseImport() {
+  const raw = document.getElementById('importText').value.trim();
+  if (!raw) return;
+  const quizQs = [], discQs = [];
+  const blocks = raw.split(/\n{2,}/).filter(b => b.trim());
+  blocks.forEach(block => {
+    const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+    const qLine = lines.find(l => /^(pregunta|question)[\s:.]/i.test(l)) || lines[0];
+    const qText = qLine.replace(/^(pregunta|question)[\s:.]+/i,'').trim();
+    const opts = lines.filter(l => /^[A-Da-d][\.\)]\s/.test(l));
+    const corrLine = lines.find(l => /respuesta correcta|correct answer/i.test(l));
+    const corrLetter = corrLine ? corrLine.replace(/.*[:=]\s*/,'').trim().charAt(0).toUpperCase() : null;
+    const corrIdx = corrLetter ? corrLetter.charCodeAt(0) - 65 : -1;
+    const ansLine = lines.find(l => /^(respuesta|answer)[\s:]/i.test(l) && !/correct/i.test(l));
+
+    if (opts.length >= 2 && corrIdx >= 0) {
+      quizQs.push({ q: qText, opts: opts.map(o => o.replace(/^[A-Da-d][\.\)]\s/,'')), correct: corrIdx });
+    } else {
+      const ans = ansLine ? ansLine.replace(/^(respuesta|answer)[\s:]+/i,'').trim() : 'See course materials for a model answer.';
+      if (qText) discQs.push({ q: qText, answer: ans });
+    }
+  });
+  if (quizQs.length) S.questions = quizQs;
+  if (discQs.length) S.disc = discQs;
+  S.idx = 0; S.discIdx = 0; S.correct = 0;
+  document.getElementById('importPanel').classList.remove('open');
+  render();
+  toast(`Imported ${quizQs.length} quiz + ${discQs.length} discussion questions`);
+}
+
+function loadSample() {
+  S.questions = [...SAMPLE.quiz]; S.disc = [...SAMPLE.discussion];
+  S.idx = 0; S.discIdx = 0; S.correct = 0;
+  document.getElementById('importPanel').classList.remove('open');
+  render(); toast('Sample questions loaded!');
+}
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:99px;font-size:0.85rem;font-weight:500;z-index:999;white-space:nowrap';
+  t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.style.opacity = '0', 2000);
+  setTimeout(() => t.remove(), 2400);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+document.getElementById('importBtn').onclick = toggleImport;
+document.getElementById('resetBtn').onclick = () => { resetMode(); toast('Restarted!'); };
+document.getElementById('darkBtn').onclick = () => {
+  S.dark = !S.dark;
+  document.body.classList.toggle('dark', S.dark);
+  document.getElementById('darkBtn').textContent = S.dark ? '☀️' : '🌙';
+};
+
+render();
+</script>
+</body>
+</html>
